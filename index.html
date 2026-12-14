@@ -27,18 +27,32 @@ article a{font-size:13px;color:#aacbdf}#next{background:#76ffda;color:#0a192a;ju
 #notes{color:#ffdc93;margin:10px 0}#tabs{display:flex;gap:6px}#tabs button{justify-content:center;padding:10px 2px}
 #go{margin:8px 0}#detail{margin-top:8px}
 @media(max-height:740px){#list button{padding:6px 10px}h1{font-size:40px}p{margin:6px 0 10px}}
+
+main{align-items:flex-start;padding:3vh 5vw}
+section{width:min(520px,100%)}h1{font-size:clamp(34px,4vw,56px);margin:6px 0}
+#list button{padding:8px 12px}#list span{margin-top:3px}
+#list button.on:after{top:7px}
+#actions{display:flex;gap:10px}#actions button{width:auto;padding:6px 0;margin:3px 0;font-size:14px;background:none;border:none;color:#93eada}
+#actions button:hover{text-decoration:underline}
+#detail{font-size:13px}#detail i{color:#fff}
+#caseNote:not(:empty){background:#203650;border-left:3px solid #ffc475;padding:12px 15px;font-size:14px;line-height:1.65;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 5px;border-bottom:1px solid #364b60;text-align:left}th{color:#80efd9}tr.active{background:#214250}
+#records{color:#ffd796;font-size:13px;line-height:1.6}
+@media(max-height:810px){main{padding:12px 4vw}#list button{padding:6px 10px}#list{gap:5px!important}h1{font-size:35px}p{font-size:14px;margin:5px 0 8px}#go{padding:11px;margin:4px 0}footer{line-height:1.5}}
 </style>
 <canvas id=g></canvas><canvas id=h></canvas><main id=m><section>
 <small>◈ NIGHT SHIFT　 /　 1–3F　 •　 3인칭</small>
 <h1 id=head>모기 <em>탐구 비행</em></h1>
 <p id=info>층마다 <strong style="color:#ff8279">빨간 타겟</strong>을 물고 생태 퀴즈를 풀어 보세요.<br>민트색 통로에서 Space로 상승하고 Shift로 내려가세요.
 </p>
-<canvas id=preview width=440 height=360></canvas><div id=list></div><div id=detail></div><button id=book>▤　그림 도감 열기　·　먹이 / 한살이 / 예방</button><button id=go>비행 시작　→</button>
-<footer>W A S D 이동　·　마우스 / 방향키 시선　·　스페이스 상승<br>Shift 하강　·　클릭 유지 / E 물기　·　P 일시정지</footer>
+<canvas id=preview width=440 height=360></canvas><div id=list></div><div id=detail></div><div id=records></div><div id=actions><button id=book>▤　생태 그림 도감</button><button id=pathogens>◈　병원체 도감 · 6종</button></div>
+<button id=go>비행 시작　→</button>
+<footer>W A S D 이동　·　마우스 / 방향키 시선　·　스페이스 상승<br>Shift 하강　·　클릭 유지 / E 물기　·　V 모기 확대　·　P 일시정지</footer>
 </section></main>
 <div id=study hidden><article role="dialog" aria-modal="true" aria-labelledby="question">
 <small id=tag></small><div id=tabs></div><h2 id=question></h2><div id=figure></div>
-<div id=answers></div><p id=notes aria-live=polite></p><a id=source target="_blank" rel="noopener"></a>
+<div id=caseNote></div><div id=answers></div><p id=notes aria-live=polite></p><a id=source target="_blank" rel="noopener"></a>
 <button id=next></button></article></div>
 <script>
 const $=id=>document.getElementById(id),g=$('g'),h=$('h'),m=$('m'),gl=g.getContext('webgl',{antialias:true}),go=$('go'),head=$('head'),info=$('info'),list=$('list')
@@ -104,7 +118,7 @@ if(Z===3||Z===25){block(X-2,.35,Z,.58,.7,.58,0xe89971);for(let j=0;j<10;j++)box(
 else{block(X-2,.44,Z,1,.88,2.7,0x415790);block(X-2.4,1,Z,.2,.54,2.7,0x647bbb);for(let j of [-.87,0,.87])box(X-2,.89,Z+j,.86,.07,.84,0x7795d6)}
 }}
 
-let hunters=[],phase=0,alert=0,levels=[],floor=0,vx=0,vy=0,vz=0,bank=0,range=1.8,frame=.016
+let hunters=[],phase=0,alert=0,levels=[],floor=0,vx=0,vy=0,vz=0,bank=0,range=.44,frame=.016
 function selectFloor(i){
 floor=i;people=levels[i].people;hunters=levels[i].hunters;target=levels[i].done?-1:levels[i].target}
 function resetActors(){
@@ -112,7 +126,7 @@ levels=Array.from({length:3},(_,j)=>({
 people:Array.from({length:6},(_,i)=>[3+i*6,[4,21,9,24,6,18][(i+j*2)%6],i%2?-1:1,i%2?0:Math.PI,i]),
 hunters:[0,1,2].map(i=>[3+12*i,j===1?21:7,1,0,0,j===1?3:0,0,false]),
 target:Math.floor(Math.random()*6),done:false}))
-selectFloor(0);phase=alert=vx=vy=vz=bank=0;range=1.8}
+selectFloor(0);phase=alert=vx=vy=vz=bank=0;range=.44}
 function turn(p,angle,dt){let diff=angle-p[3];p[3]+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-8*dt))}
 
 function clearPath(a,b,X,Z){
@@ -169,6 +183,7 @@ part(0,1.05,0,.54,.62,.33,shirt);part(0,1.35,0,.2,.16,.18,skin);part(0,1.59,0,.4
 part(0,1.81,0,.47,.15,.44,0x302337);part(0,1.68,.17,.47,.25,.13,0x302337);part(-.14,1.72,-.2,.19,.11,.05,0x302337)
 part(0,1.49,-.205,.085,.018,.012,0xb45653)
 if(guard){part(0,1.9,-.06,.5,.12,.6,gold);part(0,1.08,0,.56,.12,.36,0x182439)}
+if(p.infected){part(0,2.12,0,.3,.07,.07,0xff915b);part(0,2.12,0,.07,.3,.07,0xff915b)}
 if(i===renderTarget)part(0,2.17+.08*sin(phase*4),0,.19,.19,.19,red)
 for(let n=start;n<data.length;n+=6){let X=data[n],Z=data[n+2];data[n]=a+X*cos(angle)+Z*sin(angle);data[n+2]=b-X*sin(angle)+Z*cos(angle)}
 box(a,.025,b,.65,.012,.56,0x182538)}
@@ -184,7 +199,7 @@ function bind(buf){gl.bindBuffer(gl.ARRAY_BUFFER,buf);['p','k'].forEach((n,i)=>g
 function draw(){
 cam=[x,y,z]
 if(state==='play'){
-range+=(1.86-range)*(1-Math.exp(-5*frame));for(let d=.04;d<=range+.001;d+=.04){
+range+=(.44-range)*(1-Math.exp(-5*frame));for(let d=.04;d<=range+.001;d+=.04){
 let v=d*(cos(B)+.21*sin(B)),q=[x-v*sin(A),y+d*(.21*cos(B)-sin(B)),z-v*cos(A)]
 if(!free(...q)){range=Math.max(.04,d-.04);break}
 cam=q}}
@@ -201,21 +216,37 @@ levels.forEach((lev,i)=>{let start=data.length;renderTarget=lev.done?-1:lev.targ
 for(let n=start+1;n<data.length;n+=6)data[n]+=stride*i})
 bind(dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/6)}
 
+
+const agents=[
+['뎅기 바이러스','뎅기열','바이러스'],['지카 바이러스','지카 바이러스 감염증','바이러스'],['치쿤구니야 바이러스','치쿤구니야열','바이러스'],['웨스트나일 바이러스','웨스트나일열','바이러스'],['일본뇌염 바이러스','일본뇌염','바이러스'],['말라리아 원충','말라리아','원생생물']]
 const types=[
-['집모기','균형형',4.1,1.2,75,'#ff776e','#6d2137','#97ecea',1,1,1,1,1,'붉은 배와 가느다란 하늘색 날개'],
-['흰줄숲모기','고속형',5.8,1.55,60,'#f3fbff','#142032','#bfdbff',1.18,.78,1.12,.65,1.13,'검은 몸과 다리를 감싼 흰 고리'],
-['얼룩날개모기','흡혈형',3.5,.55,65,'#ffca76','#613b25','#ffdc92',.9,1.12,1.05,1.38,.94,'호박색 날개에 박힌 짙은 반점'],
-['청록꼬리모기','장거리형',4.6,1.65,95,'#52ffce','#07565a','#60ffdb',1.35,.72,.86,1.15,1.08,'활처럼 휜 긴 꼬리와 청록빛 줄무늬'],
-['왕밤모기','지구력형',3.1,.95,120,'#c498ff','#412467','#beaeff',1.06,1.47,1.2,1.46,.87,'둥글고 큰 보랏빛 배와 깃털 더듬이'],
-['번개모기','질주형',7.2,1.85,45,'#fff261','#473417','#faff83',1.22,.68,1.35,.55,1.22,'노란 번개 무늬와 길고 뾰족한 날개'],
-['장미날개모기','속공형',5.1,.82,48,'#ff86bc','#802452','#ffaad6',.78,1.09,.91,1.62,.82,'꽃잎처럼 넓은 날개와 분홍색 하트 무늬'],
-['빙하모기','정밀형',2.8,.34,80,'#82dcff','#174c9f','#91cdff',.84,1.18,.98,1.27,1.26,'각진 얼음빛 날개와 마름모꼴 등판']]
-types.forEach(v=>v[4]*=2)
+['Cx. pipiens','Culex pipiens',4.1,1.2,150,'#edbd91','#603d33','#c0e1de',1,1,1,1,1,.65,[3]],
+['흰줄숲모기','Aedes albopictus',5.8,1.55,120,'#f3fbff','#152333','#c2dfff',1.1,.82,1.1,.75,1.14,.42,[0,1,2]],
+['An. gambiae','Anopheles gambiae',3.5,.55,130,'#fdc87b','#573727','#ffdc92',1,.92,1.05,1.13,1.1,.88,[5]],
+['작은빨간집모기','Culex tritaeniorhynchus',4.6,1.65,190,'#f4997d','#623934','#e2c0ac',1.04,.85,.95,1.07,1.08,.76,[4]],
+['Cx. quinquefasciatus','Culex quinquefasciatus',3.1,.95,240,'#dcbf9e','#53382c','#e0d3bf',1.06,1.07,1.12,1.1,.98,1.12,[3]],
+['이집트숲모기','Aedes aegypti',5.3,1.35,110,'#f6f1dc','#25252e','#e5eaf0',.98,.81,1.04,.79,1.05,.52,[0,1,2]],
+['An. stephensi','Anopheles stephensi',5.1,.82,112,'#e7b884','#60402f','#dfc09a',.98,1.04,.95,1.18,1.11,.96,[5]],
+['An. funestus','Anopheles funestus',2.8,.34,160,'#b7b7c5','#242737','#bdcedf',.94,.85,1.06,.91,1.19,1.25,[5]],
+['Cx. tarsalis','Culex tarsalis',4.8,1.08,142,'#ffe5ac','#4e3933','#f6ebc5',1.1,.86,.99,.98,1.15,.58,[3]],
+['An. arabiensis','Anopheles arabiensis',3.8,.68,165,'#d4ae79','#66482a','#e3cda6',1.12,.89,1.09,1.06,1.21,1.03,[5]]]
+let zoomed=false,coast=0,driftX=0,driftZ=0,wasMoving=false,caseAgent=null
+function number(i){return String(i+1).padStart(2,'0')}
+function newFlight(){
+let pool=types[choice][14]
+caseAgent=Math.random()<.75?agents[pool[Math.floor(Math.random()*pool.length)]]:null
+coast=0;wasMoving=false;$('records').textContent=''}
+function recordBite(){
+let l=levels[floor],person=l.people[l.target]
+l.result=caseAgent&&Math.random()<.55?caseAgent[0]+' 감염':'감염 없음'
+person.infected=l.result!=='감염 없음'
+$('records').textContent=levels.map((q,i)=>q.result?(i+1)+'F '+q.result:'').filter(Boolean).join('　·　')}
+
 const detail=$('detail'),preview=$('preview')
 function choose(i){choice=i;let v=types[i];[...list.children].forEach((q,j)=>{q.classList.toggle('on',j===i);q.setAttribute('aria-pressed',j===i)})
-detail.innerHTML='<strong style="color:'+v[5]+'">'+(i<3?'실제 모기 기반':'창작 모기')+' · '+v[1]+' · '+v[4]+'초</strong>　'+v[13]}
-types.forEach(([name,type,v,t,s,col],i)=>{let b=document.createElement('button');b.style.setProperty('--ink',col);b.innerHTML='<b>0'+(i+1)+'</b>'+name+'<span>'+v+' m/s　·　물기 '+t+'초</span>';b.onclick=()=>choose(i);list.append(b)});choose(0)
 
+detail.innerHTML='<i>'+v[1]+'</i>　·　'+v[4]+'초　·　물기 '+v[3]+'초<br>매개 질환 예시　'+v[14].map(a=>agents[a][1]).join(' / ')}
+types.forEach(([name,type,v,t,sec,col],i)=>{let b=document.createElement('button');b.style.setProperty('--ink',col);b.innerHTML='<b>'+number(i)+'</b>'+name+'<span>'+v+' m/s　·　감속 '+types[i][13]+'초</span>';b.onclick=()=>choose(i);list.append(b)});choose(0)
 
 const lessons=[
 {topic:'먹이',q:'암컷과 수컷 모기가 모두 먹는 것은?',opts:['사람의 피','꽃꿀','동물의 피'],ok:1,hint:'피를 빠는 모기는 암컷이에요. 꽃에 찾아간 모기가 무엇을 먹을지 생각해 보세요.',
@@ -244,6 +275,7 @@ function lesson(i,book=false){
 reading=book
 if(!book){state='quiz';held=false;keys={};document.exitPointerLock?.()}
 study.hidden=false;m.hidden=true;study.scrollTop=0
+$('caseNote').textContent=book?'':(i+1)+'층 관찰 기록 · '+levels[i].result+' (가상 사례) — '+(caseAgent?'이 모기는 '+caseAgent[0]+'을 보유한 설정입니다.':'이 모기는 병원체를 보유하지 않은 설정입니다.')+' 감염 여부와 증상은 다를 수 있어요. 게임 결과는 실제 감염률이나 진단을 뜻하지 않아요.'
 let l=lessons[i]
 $('tag').textContent=book?'FIELD GUIDE   /   모기 그림 도감':(i+1)+'F  ·  '+l.topic+'   /   시간과 추격이 멈췄어요'
 tabs.replaceChildren();answers.replaceChildren();notes.textContent=''
@@ -253,7 +285,7 @@ nextBtn.hidden=!book
 if(book){
 lessons.forEach((v,j)=>{let b=document.createElement('button');b.textContent=(j+1)+'F '+v.topic;b.onclick=()=>lesson(j,true);b.className=j===i?'on':'';tabs.append(b)})
 notes.textContent=l.fact
-let p=document.createElement('p');p.textContent='게임 속 색과 무늬는 알아보기 쉽게 그렸어요. 비행 속도와 물기 시간은 게임용 수치예요.';answers.append(p)
+let p=document.createElement('p');p.textContent='종마다 색과 무늬를 단순화했어요. 속도, 감속 시간, 물기 시간은 게임용 수치예요.';answers.append(p)
 nextBtn.textContent='도감 닫기';nextBtn.focus()
 }else{
 l.opts.forEach((opt,j)=>{let b=document.createElement('button');b.textContent=(j+1)+'.  '+opt
@@ -262,18 +294,29 @@ for(let q of answers.children)q.disabled=true
 b.className='on';b.style.opacity=1;notes.textContent='정답! '+l.fact;illustration(i,true);levels[i].done=true;target=-1
 nextBtn.hidden=false;nextBtn.textContent=levels.every(v=>v.done)?'탐구 결과 보기':'비행 계속하기';nextBtn.focus()}
 answers.append(b)});answers.firstChild.focus()}}
+
+$('pathogens').onclick=()=>{
+reading='agents';study.hidden=false;m.hidden=true;study.scrollTop=0
+$('tag').textContent='FIELD GUIDE   /   병원체 6종'
+tabs.replaceChildren();$('question').textContent='모기가 옮길 수 있는 병원체'
+$('figure').innerHTML='<table><thead><tr><th>병원체</th><th>종류</th><th>관련 질환</th></tr></thead><tbody>'+agents.map(([agent,disease,kind],i)=>'<tr class="'+(types[choice][14].includes(i)?'active':'')+'"><td>'+agent+'</td><td>'+kind+'</td><td>'+disease+'</td></tr>').join('')+'</tbody></table>'
+$('caseNote').textContent='색칠된 행은 '+types[choice][1]+'의 매개 사례입니다. 모든 모기가 병원체를 지니는 것은 아니며, 물렸다고 반드시 감염되거나 발병하지는 않아요.'
+answers.innerHTML='<p>비행마다 가상의 보유 여부를 정하고 타겟을 물면 감염 결과를 기록해요. 실제 감염 위험을 예측하는 모형은 아니에요.</p>'
+notes.textContent='게임 속 몸길이는 모든 종에 약 4.5 mm를 적용했어요. 실제 크기는 개체마다 다르며 속도와 감속 시간은 게임용 수치예요.'
+$('source').href='https://www.cdc.gov/mosquitoes/about/';$('source').textContent='미국 CDC · 모기와 감염병 ↗'
+nextBtn.hidden=false;nextBtn.textContent='도감 닫기';nextBtn.focus({preventScroll:true})}
 $('book').onclick=()=>lesson(0,true)
 nextBtn.onclick=()=>{
 study.hidden=true
-if(reading){m.hidden=false;$('book').focus();return}
+if(reading){m.hidden=false;$(reading==='agents'?'pathogens':'book').focus({preventScroll:true});return}
 if(levels.every(v=>v.done)){
 let review=lessons.filter((l,i)=>levels[i].missed).map(l=>l.topic)
 stop('end','탐구 <em>완료!</em>','세 층의 퀴즈를 모두 풀었어요. 첫 시도 정답 '+(3-review.length)+'/3 · '+(review.length?'그림 도감에서 다음 주제를 복습해 보세요. '+review.join(', '):'세 문제 모두 한 번에 맞혔어요!'));return}
 state='play';keys={};held=false;until=0;last=performance.now();h.requestPointerLock?.()?.catch(()=>{})}
-function stop(mode,title,msg){state=mode;keys={};held=false;document.exitPointerLock?.();m.hidden=false;detail.hidden=preview.hidden=list.hidden=mode==='pause';head.innerHTML=title;info.textContent=msg;go.textContent=mode==='pause'?'계속 비행　→':'다시 비행　→'}
+function stop(mode,title,msg){state=mode;keys={};held=false;document.exitPointerLock?.();m.hidden=false;detail.hidden=preview.hidden=list.hidden=mode==='pause';head.innerHTML=title;info.textContent=msg;m.scrollTop=0;go.textContent=mode==='pause'?'계속 비행　→':'다시 비행　→'}
 function pause(){if(state==='play')stop('pause','일시정지','남은 시간 '+time.toFixed(1)+'초 • 빨간 표식을 따라가세요.')}
-go.onclick=()=>{if(state!=='pause'){resetActors();x=17;y=1.6;z=14;A=Math.atan2(people[target][0]-x,people[target][1]-z);B=-.09;bite=0;time=types[choice][4];until=0}state='play';m.hidden=true;h.requestPointerLock?.()?.catch(()=>{})}
-onkeydown=e=>{if(!study.hidden){if(e.code==='Escape'&&reading)nextBtn.click();return}keys[e.code]=true;if(e.code==='KeyP'||e.code==='Escape')pause();if(state==='play')e.preventDefault()}
+go.onclick=()=>{if(state!=='pause'){resetActors();newFlight();x=17;y=1.6;z=14;A=Math.atan2(people[target][0]-x,people[target][1]-z);B=-.09;bite=0;time=types[choice][4];until=0}state='play';m.hidden=true;h.requestPointerLock?.()?.catch(()=>{})}
+onkeydown=e=>{if(!study.hidden){if(e.code==='Escape'&&reading)nextBtn.click();return}if(e.code==='KeyV'&&!e.repeat&&state==='play')zoomed=!zoomed;keys[e.code]=true;if(e.code==='KeyP'||e.code==='Escape')pause();if(state==='play')e.preventDefault()}
 onkeyup=e=>keys[e.code]=false;onblur=pause
 h.onmousedown=()=>held=true;onmouseup=()=>held=false
 onmousemove=e=>{if(state==='play'&&(document.pointerLockElement||held)){A+=e.movementX*.0026;B-=e.movementY*.0026}}
@@ -287,13 +330,24 @@ function step(dt,now){
 frame=dt
 let k=n=>+!!keys[n],v=types[choice],f=k('KeyW')-k('KeyS'),r=k('KeyD')-k('KeyA'),s=v[2]/Math.max(1,hypot(f,r))
 A+=(k('ArrowRight')-k('ArrowLeft'))*dt*2;B=Math.max(-1.35,Math.min(1.35,B+(k('ArrowUp')-k('ArrowDown'))*dt*1.4))
-let ease=1-Math.exp(-dt*(f||r?8:12)),rise=k('Space')-Math.max(k('ShiftLeft'),k('ShiftRight'))
+
+let ease=1-Math.exp(-dt*8),rise=k('Space')-Math.max(k('ShiftLeft'),k('ShiftRight'))
+if(f||r){
+wasMoving=true;coast=0
 vx+=((sin(A)*f+cos(A)*r)*s-vx)*ease
 vz+=((cos(A)*f-sin(A)*r)*s-vz)*ease
+}else{
+if(wasMoving){driftX=vx;driftZ=vz;coast=v[13];wasMoving=false}
+coast=Math.max(0,coast-dt)
+let drag=(coast/v[13])**2
+vx=driftX*drag;vz=driftZ*drag
+}
+if((held||k('KeyE'))&&target>=0&&hypot(x-people[target][0],z-people[target][1])<.98&&y-floor*stride>.72&&y-floor*stride<2.04&&!f&&!r)vx=vz=coast=0
+
 vy+=(rise*2.8-vy)*(1-Math.exp(-dt*10))
 bank+=((vx*cos(A)-vz*sin(A))*.34/v[2]-bank)*(1-Math.exp(-dt*9))
-if(free(x+vx*dt,y,z))x+=vx*dt;else vx=0
-if(free(x,y,z+vz*dt))z+=vz*dt;else vz=0
+if(free(x+vx*dt,y,z))x+=vx*dt;else vx=driftX=0
+if(free(x,y,z+vz*dt))z+=vz*dt;else vz=driftZ=0
 if(free(x,y+vy*dt,z))y+=vy*dt;else vy=0
 let next=Math.min(2,Math.floor((y+.08)/stride))
 if(next!==floor){selectFloor(next);bite=0;until=0}
@@ -307,7 +361,7 @@ if(alert>=1)stop("end","잡혔어요!","노란 순찰자가 접근하면 스페�
 else if(time<=0)stop('end','시간 초과','미니맵의 벽 사이로 날아가 빨간 점에 접근하세요.')
 
 else if(bite>=1){
-bite=0;lesson(floor)}
+recordBite();bite=0;lesson(floor)}
 
 return near}
 const aqua='#76ffda',coral='#ff6865',dark='#081323e8'
@@ -320,34 +374,26 @@ function poly(pts,col){line(pts,col,1);c.closePath();c.fillStyle=col;c.fill()}
 function wing(){
 let [,,,,,ink,base,tint,,,len,width]=types[choice]
 c.save();c.scale(len,width)
-if(choice===7)poly([[0,0],[37,-25],[83,-21],[104,-7],[81,12],[42,16],[0,0]],tint+'be')
-else if(choice===5)poly([[0,0],[80,-17],[112,-10],[80,4],[0,0]],tint+'bb')
-else oval(48,0,53,14,tint+'9c')
+oval(48,0,53,14,tint+'9c')
 c.strokeStyle=tint;c.lineWidth=1;c.stroke()
-for(let j of [-1,0,1])line([[0,0],[44,j*9],[94,j*4-(choice===5?8:0)]],tint,1)
-if(choice===2)for(let [a,b,r] of [[23,-5,4],[43,7,5],[60,-8,5],[73,3,3],[89,-3,4]])oval(a,b,r,r*.68,base+'dd')
-if(choice===6){for(let a of [60,75])oval(a,-2,9,6,ink);poly([[52,0],[83,0],[68,10]],ink)}
-if(choice===7)line([[26,-14],[51,10],[76,-17],[85,5]],'white',1)
+for(let j of [-1,0,1])line([[0,0],[44,j*9],[94,j*4]],tint,1)
+if(types[choice][1].startsWith('Anopheles'))for(let [a,b,r] of [[23,-5,4],[43,7,5],[60,-8,5],[73,3,3],[89,-3,4]])oval(a,b,r,r*.68,base+'dd')
 c.restore()}
 function abdomen(){
 let [,,,,,ink,base,,len,width]=types[choice]
 c.save();c.scale(len,width)
 for(let i=8;i>=0;i--){
-let x=i*6,y=choice===3?-i*i*.34:0,r=choice===4?7+7*sin(i*.39):12-i*.85
-oval(x,y,7,r,'#091626');oval(x,y,6,r-.8,(choice===1?i%3===1:choice===5||choice===7?false:i%2===0)?ink:base)
-if(choice===7)poly([[x-4,0],[x,-r*.85],[x+4,0],[x,r*.85]],ink)
-if(choice===4)oval(x,y-4,2,2,'#f4caff')}
-if(choice===5)poly([[0,-7],[26,-3],[21,0],[52,2],[16,5],[19,1],[0,4]],ink)
-if(choice===3)oval(50,-23,6,4,'#aaffed')
+let x=i*6,r=11-i*.85
+oval(x,0,7,r,'#101a23');oval(x,0,6,r-.8,base);oval(x-3,0,1.5,r-.9,ink)}
 c.restore()}
 function leg(pts,w){
 let ink=types[choice][5]
 line(pts,'#091424',w);line(pts,choice===1?'#354154':ink,w*.32)
-if(choice===1||choice===5){let [a,b]=pts[1],[x,y]=pts[2];for(let j of [.1,.48,.82])line([[a+(x-a)*j,b+(y-b)*j],[a+(x-a)*(j+.12),b+(y-b)*(j+.12)]],ink,w*.92)}
+if([1,5,8].includes(choice)){let [a,b]=pts[1],[x,y]=pts[2];for(let j of [.1,.48,.82])line([[a+(x-a)*j,b+(y-b)*j],[a+(x-a)*(j+.12),b+(y-b)*(j+.12)]],ink,w*.92)}
 }
 function feeler(){
 line([[0,0],[12,-23],[36,-38]],types[choice][5],1.6)
-if(choice===4)for(let j=0;j<6;j++)line([[6+j*4,-30-j*2],[12+j*4,-23-j*2.5],[20+j*4,-17-j*3]],'#d4b2ff',2)}
+}
 function insect(t){
 let [,,,,,ink,base,tint,,,,,legs]=types[choice]
 c.save();c.translate(W*.766,H*.45);let s=Math.min(W/1370,H/790);c.scale(s,s);c.translate(0,sin(t*.002)*8)
@@ -355,7 +401,7 @@ c.strokeStyle=ink+'55';c.lineWidth=1.4
 for(let r of [194,227]){c.beginPath();c.arc(0,0,r,0,PI*2);c.stroke()}
 for(let i=0;i<60;i++){c.rotate(PI/30);line([[0,227],[0,i%5?222:211]],ink+'a0',1)}
 profile(t)
-label('0'+(choice+1)+'   /   '+types[choice][0]+'    •    '+types[choice][4]+' SEC',0,270,19,ink)
+label(number(choice)+'   /   '+types[choice][0]+'    •    '+types[choice][4]+' SEC',0,270,19,ink)
 c.restore()}
 function profile(t){
 let [,,,,,ink,base,tint,,,,,legs]=types[choice]
@@ -392,9 +438,14 @@ let X=cx+F*D*sin(rel)/depth,Y=cy-F*(dh*cos(B)-D*cos(rel)*sin(B))/depth
 let grad=c.createRadialGradient(cx,cy,H*.2,cx,cy,Math.max(W,H)*.63);grad.addColorStop(0,'#00000000');grad.addColorStop(1,'#020816bc');rect(0,0,W,H,grad)
 
 c.save();c.translate(cx,cy+F*.21+Math.sin(now*.008)*3)
-let scale=Math.min(1.3,H/750)
+let bodyPixels=.0045*F/Math.max(.04,range),scale=bodyPixels/(37+42*types[choice][8])*(zoomed?6:1)
+if(!zoomed){c.beginPath();c.arc(0,0,Math.max(13,bodyPixels*1.4),0,2*PI);c.strokeStyle='#92ffe4b0';c.lineWidth=1;c.stroke()}
 c.scale(scale,scale);c.rotate(bank);c.scale(1,1-vy*.042)
 rear(now);c.restore()
+rect(22,119,210,51,dark)
+label('4.5 mm  ·  V '+(zoomed?'확대 중 ×6':'확대 보기'),36,139,14,aqua,'left')
+label(hypot(vx,vz).toFixed(1)+' m/s  ·  '+(coast>0?'감속 '+coast.toFixed(2)+'초':'감속 설정 '+types[choice][13]+'초'),36,159,13,'white','left')
+if(levels[floor].result){rect(22,175,250,32,dark);label(levels[floor].result+' (가상)',35,196,14,'#ffca87','left')}
 oval(cx,cy,3,3,'white');c.strokeStyle=bite?aqua:'white';c.lineWidth=bite?6:1;c.beginPath();c.arc(cx,cy,19,-PI/2,PI*2*(bite||1)-PI/2);c.stroke()
 if(depth<.1||X<72||X>W-72||Y<100||Y>H-112){X=cx+Math.sign(sin(rel))*Math.min(cx-75,Math.abs(sin(rel))*cx*1.6);Y=cy-100;if(cos(rel)<0)X=sin(rel)>0?W-75:75}
 
@@ -408,7 +459,7 @@ let s=Math.min(6,W/160,H/115),L=W-s*36-30,T=30
 rect(L-8,T-8,s*36+16,s*28+16,dark)
 for(let [a,b,d,e,f,g] of walls)rect(L+a*s,T+f*s,Math.max(3,(b-a)*s),(g-f)*s,'#61788f')
 for(let a of shafts){rect(L+(a-1.8)*s,T+12.5*s,s*3.6,s*3,'#177d78');label('↕',L+a*s,T+14*s+5,15,aqua)}
-people.forEach(([a,b],i)=>oval(L+a*s,T+b*s,i===target?6:3,i===target?6:3,i===target?coral:'white'))
+people.forEach(([a,b],i)=>oval(L+a*s,T+b*s,i===target?6:3,i===target?6:3,i===target?coral:people[i].infected?'#ff915b':'white'))
 hunters.forEach(([a,b,,,,,,chase])=>{rect(L+a*s-4,T+b*s-4,8,8,'#ffca42');if(chase)label('!',L+a*s,T+b*s-7,15,'#ffca42')})
 if(alert){rect(cx-146,84,292,42,dark);label(alert>.01?'잡히기 직전!  Space로 상승':'순찰자 추격 중  ↑  높이 날아 피하세요',cx,110,15,'#ffca42');rect(cx-146,122,292*alert,4,coral)}
 c.save();c.translate(L+x*s,T+z*s);c.rotate(-A);line([[-5,-5],[0,6],[5,-5]],aqua,3);c.restore()
